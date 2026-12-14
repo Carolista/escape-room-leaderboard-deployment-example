@@ -4,7 +4,7 @@ function Footer() {
 			<div className="container footer-inner">
 				<div className="footer-brand">
 					<img
-						src="/building-lock.svg"
+						src={`${import.meta.env.BASE_URL}building-lock.svg`}
 						alt=""
 						className="footer-logo"
 					/>

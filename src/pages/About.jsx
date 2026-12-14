@@ -24,7 +24,7 @@ function About() {
 					</p>
 				</div>
 				<img
-					src="/images/escape-artists-storefront.png"
+					src={`${import.meta.env.BASE_URL}images/escape-artists-storefront.png`}
 					alt="Two players leaving the Escape Artists storefront"
 					className="about-image"
 				/>

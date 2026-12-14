@@ -1,0 +1,62 @@
+# A GitHub Actions workflow: every push to main builds the site and
+# publishes it to GitHub Pages automatically.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main] # run on every push to main
+  workflow_dispatch: # also allow running it manually from the Actions tab
+
+# Permissions the workflow's temporary token needs in order to publish to Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# If two deployments overlap, let the running one finish and keep only the latest queued
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Job 1: build the site and package the output
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm # reuse downloaded packages between runs
+
+      - name: Install dependencies
+        run: npm ci # clean install of exactly what package-lock.json specifies
+
+      - name: Build the site
+        run: npm run build # outputs to the dist/ folder
+
+      # GitHub Pages has no server-side routing. If someone refreshes or opens a link
+      # like /rooms directly, Pages can't find that file and serves 404.html instead.
+      # Making 404.html a copy of index.html lets React Router handle the URL.
+      - name: Add SPA fallback page
+        run: cp dist/index.html dist/404.html
+
+      - name: Upload the dist folder
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  # Job 2: publish the packaged site (runs only if the build job succeeded)
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

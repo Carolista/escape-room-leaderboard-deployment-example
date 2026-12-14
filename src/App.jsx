@@ -8,25 +8,12 @@ import Leaderboard from './pages/Leaderboard';
 import NotFound from './pages/NotFound';
 
 function App() {
-    
-	// TODO 9: Rooms are needed by Home, Rooms, AND Leaderboard, and right now
-	//  each of those pages imports its own copy of the mock data. Once you've
-	//  finished the sessions work above (TODO 6-8), come back here and decide
-	//  where the one shared copy of the rooms data should live. Why is App
-	//  the right spot? (Think about where those three pages sit in the tree.)
-	//  Fetch rooms from the back end here, and track everything you tracked for
-	//  sessions: the data itself, whether it's still loading, and whether it
-	//  failed. Then remove the mock-data imports from the three pages (see
-	//  TODO 11, 13, and 15).
 
 	return (
-		<BrowserRouter>
+		// basename makes every route live under the Vite "base" path (see vite.config.js)
+		<BrowserRouter basename={import.meta.env.BASE_URL}>
 			<Routes>
 				<Route element={<Layout />}>
-					{/* TODO 10: Pass what the pages need (the rooms, plus their
-					loading and error status) down to Home, Rooms, and
-					Leaderboard. Think about how you can send several related
-					values without repeating yourself three times. */}
 					<Route index element={<Home />} />
 					<Route path="about" element={<About />} />
 					<Route path="rooms" element={<Rooms />} />

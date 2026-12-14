@@ -3,13 +3,14 @@ function RoomCard({ room }) {
 		<article className="room-card">
 			{room.image ? (
 				<img
-					src={room.image}
+					// BASE_URL is the Vite "base" path; image paths in the data have no leading slash
+					src={`${import.meta.env.BASE_URL}${room.image}`}
 					alt={room.alt}
 					className="room-card-image"
 				/>
 			) : (
 				<div className="room-card-image room-card-placeholder">
-					<img src="/building-lock.svg" alt="" />
+					<img src={`${import.meta.env.BASE_URL}building-lock.svg`} alt="" />
 					<span>Photos coming soon</span>
 				</div>
 			)}

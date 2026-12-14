@@ -32,27 +32,6 @@ function formatDuration(minutes) {
 function Leaderboard() {
     const [sessionFilter, setSessionFilter] = useState(ALL);
 	const [roomFilter, setRoomFilter] = useState(ALL);
-    
-    // TODO 6: Sessions only matter to this page, so this is where they should be
-    //  fetched (rooms get lifted up to App later; see TODO 9). Replace the mock data
-    //  import with a request to your back end's /sessions endpoint. Think about:
-    //  - What do you need to hold in state, and what should it start as before
-    //    the response arrives?
-    //  - When should the request happen, and how many times? Which React hook is
-    //    designed for that, and what should you give it as a dependency array?
-    //  - fetch() doesn't throw on a 404 or 500. How will you know the request
-    //    actually succeeded before you use the response?
-    //  - How should you handle the JSON in the response?
-    //  Check the Network tab in your browser's dev tools to see what's happening.
-    
-    // TODO 15: Once App is passing rooms down (TODO 9-10), remove this import and
-    //  receive them as props instead, just like on the other pages.
-    
-	// TODO 16: By now this page depends on two different data sources: sessions
-	//  (fetched here) and rooms (fetched in App). The page is only ready when
-	//  both are. How can you combine their loading statuses into one
-	//  value for the page? And their errors? Use those combined values with
-	//  TODO 7 and TODO 8 below.
 
 	// Sessions only refer to their room by id, so look up the name
 	function getRoomName(roomId) {
@@ -106,14 +85,6 @@ function Leaderboard() {
 				</label>
 			</div>
 
-			{/* TODO 7: Show the Loading component while sessions are being
-			fetched. Check what props it needs. */}
-			{/* TODO 8: Show the ErrorMessage component if the request
-			fails. Check what props it needs, and which of your state values
-			holds what it needs to display. Then try it out: stop the back end
-			and reload the page. After that, take a second look at the "No
-			sessions recorded yet" message below. When would it be misleading
-			to show it? */}
 			{sessions.length === 0 && (
 				<p className="status-message">No sessions recorded yet.</p>
 			)}

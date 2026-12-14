@@ -13,7 +13,7 @@ function Header() {
 			<div className="container header-inner">
 				<Link to="/" className="brand">
 					<img
-						src="/building-lock.svg"
+						src={`${import.meta.env.BASE_URL}building-lock.svg`}
 						alt=""
 						className="brand-logo"
 					/>
