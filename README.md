@@ -87,7 +87,52 @@ Things Vite handles for you and you don't need to change: `<link>` and `<script>
 
 Each step with `uses:` runs a pre-made action from GitHub; each step with `run:` runs a shell command, the same thing you'd type in your own terminal.
 
-You shouldn't need to edit this file for a standard Vite project. If your project's Node version or build command differs, adjust `node-version` and the `npm run build` line.
+If your React project's `package.json` is **at the root of the repo** (as in this example), you shouldn't need to edit this file for a standard Vite project. If your project's Node version or build command differs, adjust `node-version` and the `npm run build` line.
+
+#### If your project is in a subfolder of the repo
+
+Sometimes the repo root holds more than the React app, and the app lives in a subfolder (for example, `client/`, with `client/package.json`, `client/vite.config.js`, and `client/src/`). In that case:
+
+- **Keep the workflow file at the repo root** in `.github/workflows/deploy.yml`. GitHub ignores workflow files inside subfolders.
+- **Leave `base` and `basename` alone.** The `base` value is still `/<repo-name>/`, because GitHub Pages serves the site by repo name no matter where the app sits in the repo. Steps 2-4 above don't change.
+- **Edit the workflow** so it builds from the subfolder. Using `client` as the example folder name (replace it with yours):
+
+  ```yaml
+  jobs:
+    build:
+      runs-on: ubuntu-latest
+      defaults:
+        run:
+          working-directory: client # npm ci, npm run build, and cp run here
+      steps:
+        - name: Check out the code
+          uses: actions/checkout@v7
+
+        - name: Set up Node.js
+          uses: actions/setup-node@v7
+          with:
+            node-version: 24
+            cache: npm
+            cache-dependency-path: client/package-lock.json # not in the repo root
+
+        # ...Install, Build, and SPA fallback steps stay exactly the same...
+
+        - name: Upload the dist folder
+          uses: actions/upload-pages-artifact@v5
+          with:
+            path: client/dist # full path from the repo root
+  ```
+
+  Why each change is needed:
+
+  | Change                                        | Reason                                                                                                                  |
+  | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+  | `defaults.run.working-directory`              | `run:` steps start at the repo root by default, where there's no `package.json`. This applies only to `run:` steps.     |
+  | `cache-dependency-path`                       | `setup-node` looks for `package-lock.json` in the repo root unless you tell it where it is.                             |
+  | `path: client/dist` in the upload step        | `uses:` steps ignore `working-directory`, so this path is relative to the repo root.                                    |
+
+- **Optional:** under `on: push:`, add `paths: ['client/**']` so the site is only rebuilt when the app changes. If you do this, changes to `.github/workflows/deploy.yml` won't trigger a deploy either, unless you also add `'.github/workflows/**'` to the list.
+- **Run local commands from the subfolder:** `cd client` before `npm install`, `npm run dev`, `npm run build`, etc. The `.gitignore` can live in that subfolder, too, as long as it lists `node_modules` and `dist`.
 
 #### Why `404.html`? (single-page app refresh problem)
 
@@ -141,6 +186,8 @@ npm run preview   # serves dist/ at http://localhost:4173/<repo-name>/
 | Refreshing on `/rooms` shows a GitHub 404 page               | The `404.html` copy step is missing from the workflow.                                                                                             |
 | Deploy job fails with a message about Pages or permissions   | Pages **Source** isn't set to **GitHub Actions**, or the `permissions` block in the workflow is missing.                                           |
 | Build job fails                                              | Run `npm ci` and `npm run build` locally to reproduce. Check that `package-lock.json` is committed and that `npm run build` works on your machine. |
+| Build fails with "no package.json" or "lock file not found"  | Your project is in a subfolder, but the workflow doesn't set `working-directory` and `cache-dependency-path` (see step 5).                         |
+| Build succeeds, but upload fails with "No files were found"  | Your project is in a subfolder, but the upload step still says `path: dist` instead of `path: <subfolder>/dist`.                                   |
 | Workflow doesn't start at all                                | The file isn't in exactly `.github/workflows/`, has a YAML indentation error, or you pushed to a branch other than `main`.                         |
 
 ## About the app itself
