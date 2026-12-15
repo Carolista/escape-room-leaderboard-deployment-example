@@ -35,7 +35,8 @@ jobs:
       - name: Install dependencies
         run: npm ci # clean install of exactly what package-lock.json specifies
 
-        # If you want to include commands like 'npm run lint' or 'npm run test' this is where you would put it, between 'npm ci' and 'npm run build'
+        # If you want to include commands like 'npm run lint' or 'npm run test', 
+        # this is where you would put it, between 'npm ci' and 'npm run build'
 
       - name: Build the site
         run: npm run build # outputs to the dist/ folder
